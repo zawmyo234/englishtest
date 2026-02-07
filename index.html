@@ -1,0 +1,181 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <ctype.h>
+
+typedef struct {
+    char question[201];
+    char options[4][201];
+    char answer;   // 'A','B','C','D'
+    int points;
+} QuizQuestion;
+
+/* Hard-coded 20 questions */
+QuizQuestion quiz[20] = {
+    {"People should be aware___the impact of technology on mental health.",
+     {"A) for", "B) about", "C) of", "D) with"}, 'C', 5},
+
+    {"The car broke down on the highway.",
+     {"A) stopped working", "B) broke into pieces", "C) slowed down", "D) was sold"}, 'A', 5},
+
+    {"She___to school every day.",
+     {"A) go", "B) goes", "C) going", "D) gone"}, 'B', 5},
+
+    {"She speaks English very___.",
+     {"A) good", "B) well", "C) best", "D) better"}, 'B', 5},
+
+    {"One child, two___.",
+     {"A) childs", "B) children", "C) childes", "D) childrens"}, 'B', 5},
+
+    {"The decision was made___the company's future.",
+     {"A) regard", "B) concerning", "C) concern", "D) concerns"}, 'B', 5},
+
+    {"I___my homework before dinner yesterday.",
+     {"A) finish", "B) finished", "C) finishing", "D) finishes"}, 'B', 5},
+
+    {"Which sentence is correct?",
+     {"A) If it will rain, we stay home.",
+      "B) If it rains, we will stay home.",
+      "C) IF it rain, we will stayed home.",
+      "D) If it raining, we stay home."}, 'B', 5},
+
+    {"He said, \"I am tried.\"",
+     {"A) He said he is tired.", "B) He said he was tired.", "C) He said I was tired.", "D) He said he tired."}, 'B', 5},
+
+    {"I___a student.",
+     {"A) is", "B) are", "C) am", "D) be"}, 'C', 5},
+
+    {"She suggested to go home early.(Identify the error)",
+     {"A) She", "B) suggested", "C) to go", "D) early"}, 'C', 5},
+
+    {"Which word is a noun?",
+     {"A) Run", "B) Happy", "C) Quickly", "D) Teacher"}, 'D', 5},
+
+    {"Choose the correct passive sentence:",
+     {"A) The letter wrote by him.", "B) The letter was written by him.", "C) The letter is write by him.", "D) The letter has write by him."}, 'B', 5},
+
+    {"What does the word \"significant\" most nearly mean?",
+     {"A) small", "B) unimportant", "C) noticeable", "D) temporary"}, 'C', 5},
+
+    {"Choose the correct sentence:",
+     {"A) Despite he was tired, he continued working.",
+      "B) Despite being tired, he continued working.",
+      "C) Despite of being tired, he continued working.",
+      "D) Despite tired, he continued working."}, 'B', 5},
+
+    {"Choose the correct sentence:",
+     {"A) Where you are going?", "B) Where are you going?", "C) Where going are you?", "D) Where you going are?"}, 'B', 5},
+
+    {"Find the synonym of \"important\":",
+     {"A) Small", "B) Serious", "C) Easy", "D) Necessary"}, 'D', 5},
+
+    {"Which sentence is correct?",
+     {"A) He don't like coffee.", "B) He doesn't likes coffee.", "C) He deosn't like coffee.", "D) He not like coffee."}, 'C', 5},
+
+    {"She has lived here___2018.",
+     {"A) for", "B) since", "C) from", "D) during"}, 'B', 5},
+
+    {"What does the word \"maintain\" mean?",
+     {"A) increase", "B) ignore", "C) keep", "D) replace"}, 'C', 5},
+};
+
+void initRandom() {
+    unsigned int seed = (unsigned int)time(NULL) ^ (unsigned int)clock();
+    srand(seed);
+}
+
+void shuffleQuestions(QuizQuestion arr[], int n) {
+    for (int i = n - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        QuizQuestion temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+}
+
+void printOptionsWithCircles(const QuizQuestion *q) {
+    for (int i = 0; i < 4; i++) {
+        printf("○ %s\n", q->options[i]);
+    }
+}
+
+char getAnswer() {
+    char ans;
+    while (1) {
+        printf("Select: ");
+        scanf(" %c", &ans);
+        ans = toupper((unsigned char)ans);
+
+        if (ans == 'A' || ans == 'B' || ans == 'C' || ans == 'D')
+            return ans;
+
+        printf("Please type A, B, C, or D.\n");
+    }
+}
+
+/* READY SCREEN – UPDATED TEXT */
+int confirmReady() {
+    int choice;
+
+    printf("\nTHE QUIZ DURATION IS 15 MINUTES.\n");
+    printf("ARE YOU READY TO START THE TEST?\n\n");
+
+    printf("○ YES\n");
+    printf("○ NO\n\n");
+
+    printf("Select (1 = YES, 2 = NO): ");
+    scanf("%d", &choice);
+
+    if (choice == 1)
+        return 1;
+
+    printf("\nQuiz cancelled. Please run the program again.\n");
+    return 0;
+}
+
+void takeQuiz() {
+    if (!confirmReady()) return;
+
+    char name[100];
+    int score = 0;
+
+    printf("\nEnter your name: ");
+    scanf("%99s", name);
+
+    QuizQuestion q[20];
+    memcpy(q, quiz, sizeof(quiz));
+    shuffleQuestions(q, 20);
+
+    time_t start, now;
+    int timeLimit = 900; // 15 minutes
+    time(&start);
+
+    printf("\nQuiz started! Time limit: 15 minutes\n\n");
+
+    for (int i = 0; i < 20; i++) {
+        time(&now);
+        if (difftime(now, start) > timeLimit) {
+            printf("\nTime is up!\n");
+            break;
+        }
+
+        printf("%d. %s\n", i + 1, q[i].question);
+        printOptionsWithCircles(&q[i]);
+
+        char answer = getAnswer();
+
+        if (answer == q[i].answer)
+            score += q[i].points;
+
+        printf("\n");
+    }
+
+    printf("%s, your final score: %d marks\n", name, score);
+}
+
+int main() {
+    initRandom();
+    takeQuiz();
+    return 0;
+}
